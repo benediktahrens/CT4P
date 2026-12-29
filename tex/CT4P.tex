@@ -2744,22 +2744,33 @@ Compare it to a definition of a function $f : \List(A) \to X$ by pattern matchin
   Hint: a systematic approach to reformulating functions on lists defined by explicit recursion in terms of |fold| is described in \cite[\S3.3]{DBLP:journals/jfp/Hutton99}.
 \end{exer}
 
-% \begin{exer}
-%   An exercise about (the limits of) representing functions as catamorphisms (or rewriting functions using `fold`):
-%   \begin{enumerate}
-%     \item We can represent numbers as big-endian binary numbers, in the set $ \List(\{0, 1\}) $: the lists with elements in the set $ \{0, 1 \} $. For example, $ 13 $ becomes $ [1, 1, 0, 1] $, which we represent as |(cons 1 (cons 1 (cons 0 (cons 1 nil))))|. We define the function $ \texttt{bin2int}: \List(\{0, 1\}) \to \NN $, that converts big-endian binary representations to positive integers. For example, |(bin2int (cons 1 (cons 0 nil))) = 2| and |(bin2int (cons 1 (cons 1 (cons 0 (cons 1 nil))))) = 13|.
-%
-%       Show that we can give |bin2int| as a catamorphism. i.e. with $ F $ the functor for which $ \List(\{0, 1\}) $ is an initial algebra, show that there exists an $ F $-algebra $ (\NN, f) $ such that $ \catam f = \texttt{bin2int} $.
-%
-%     \item We can also represent a number as a little-endian binary number. Then 13 becomes $ [1, 0, 1, 1] $, which we represent as |(cons 1 (cons 0 (cons 1 (cons 1 nil))))|. We define the function $ \texttt{bin2int2}: \List(\{0, 1\}) \to \NN $, that converts little-endian binary representations back to positive integers.
-%
-%       Why can't we give |bin2int2| as a catamorphism?
-%
-%       \textit{(Hint: how would such a catamorphism calculate the values for $ [1] $, $ [0, 1] $ and $ [0, 0, 1] $?)}
-%
-%     \item Show that there exists an $ F $-algebra $ (\NN \times \NN, f) $ such that $ \projl \circ \catam{f} = \texttt{bin2int2} $, with $ \projl $ the projection on the first coordinate.
-%   \end{enumerate}
-% \end{exer}
+\begin{exer}[\cref{sol:bin2int}]\label{exer:bin2int}
+  This exercise explores the scope and limits of representing functions as catamorphisms (or rewriting functions using |fold|).
+  Let $F := F_{\{0,1\}} : \SET \to \SET$, $X \mapsto 1 + (\{0,1\} \times X)$, be the functor from \cref{exer:initialalg_for_list} whose initial algebra is $(\List(\{0,1\}), [\nil, \cons])$.
+  \begin{enumerate}
+    \item We can represent natural numbers as \emph{little-endian} binary numbers (least significant bit first) in $\List(\{0,1\})$, where a list $[b_0, b_1, \dots, b_{k-1}]$ represents $\sum_{i=0}^{k-1} b_i 2^i$ (and the empty list $\nil$ represents $0$).
+      For example, $2$ becomes $[0, 1] = \cons(0, \cons(1, \nil))$ and $13$ becomes $[1, 0, 1, 1] = \cons(1, \cons(0, \cons(1, \cons(1, \nil))))$.
+      Let $\mathsf{bin2int} : \List(\{0,1\}) \to \NN$ be the function converting little-endian binary representations to natural numbers, so that, for instance,
+      \begin{align*}
+        \mathsf{bin2int}(\cons(0, \cons(1, \nil))) &= 2, \\
+        \mathsf{bin2int}(\cons(1, \cons(0, \cons(1, \cons(1, \nil))))) &= 13.
+      \end{align*}
+      Show that $\mathsf{bin2int}$ can be expressed as a catamorphism; that is, show that there exists an $F$-algebra $(\NN, f)$ such that $\catam{f} = \mathsf{bin2int}$.
+
+    \item We can also represent natural numbers as \emph{big-endian} binary numbers (most significant bit first) in $\List(\{0,1\})$, where a list $[b_0, b_1, \dots, b_{k-1}]$ represents $\sum_{i=0}^{k-1} b_i 2^{k-1-i}$ (and $\nil$ represents $0$).
+      For example, $2$ becomes $[1, 0] = \cons(1, \cons(0, \nil))$, and $13$ becomes
+      \[
+        [1, 1, 0, 1] = \cons(1, \cons(1, \cons(0, \cons(1, \nil)))).
+      \]
+      Let $\mathsf{bin2int2} : \List(\{0,1\}) \to \NN$ be the function converting big-endian binary representations to natural numbers.
+
+      Show that $\mathsf{bin2int2}$ \emph{cannot} be expressed as a catamorphism; that is, there is no $F$-algebra $(\NN, f)$ such that $\catam{f} = \mathsf{bin2int2}$.
+
+      \emph{(Hint: compare the values of $\mathsf{bin2int2}$ on $[1]$ and $[0, 1]$, and then on $[1, 1]$ and $[1, 0, 1]$.)}
+
+    \item Show that there exists an $F$-algebra $(\NN \times \NN, f)$ such that $\co{\catam{f}}{\projl} = \mathsf{bin2int2}$, where $\projl : \NN \times \NN \to \NN$ is the projection onto the first coordinate.
+  \end{enumerate}
+\end{exer}
 
 \begin{exer}\label{exer:initialalg_for_btree} Let $A$ be a set and define $F$ to be the functor induced by
 \[
@@ -6651,6 +6662,88 @@ which completes the proof.
 		\end{tikzcd}
 	\end{center}
 	Because $ \bot $ is initial, there exists exactly one morphism from $ \bot $ to $ X $. Therefore, $ g = f \circ g $ and $ g $ is an $ F $-algebra morphism. It is also unique, because $ \bot $ is initial in $ \CC $. Therefore, $ (\bot, \Id[\bot]) $ is an initial $ F $-algebra.
+\end{solution}
+
+\begin{solution}[\cref{exer:bin2int}]\label{sol:bin2int}
+  By \cref{exer:initialalg_for_list}, an $F$-algebra $(X, f)$ corresponds to a triple $(X, n, c)$ with $n \in X$ and $c : \{0,1\} \times X \to X$, where $f = [n, c]$ (viewing $n$ as a function $1 \to X$).
+  The catamorphism $h := \catam{[n, c]} : \List(\{0,1\}) \to X$ is the unique function satisfying
+  \[
+    h(\nil) = n
+    \qquad\text{and}\qquad
+    h(\cons(b, xs)) = c(b, h(xs))
+  \]
+  for all $b \in \{0,1\}$ and $xs \in \List(\{0,1\})$.
+  \begin{enumerate}
+    \item Define the $F$-algebra $(\NN, [n, c])$ by
+      \[
+        n := 0
+        \qquad\text{and}\qquad
+        c(b, m) := b + 2m.
+      \]
+      We verify that $\mathsf{bin2int}$ satisfies the homomorphism equations for $(\NN, [n, c])$, which by initiality of $\List(\{0,1\})$ implies $\catam{[n, c]} = \mathsf{bin2int}$.
+      For the empty list, $\mathsf{bin2int}(\nil) = 0 = n$.
+      For any $b \in \{0,1\}$ and $xs = [b_0, \dots, b_{k-1}] \in \List(\{0,1\})$, we have $\cons(b, xs) = [b, b_0, \dots, b_{k-1}]$ and therefore
+      \begin{align*}
+        \mathsf{bin2int}(\cons(b, xs))
+        &= b \cdot 2^0 + \sum_{i=0}^{k-1} b_i 2^{i+1} \\
+        &= b + 2 \sum_{i=0}^{k-1} b_i 2^i \\
+        &= b + 2\,\mathsf{bin2int}(xs) \\
+        &= c(b, \mathsf{bin2int}(xs)).
+      \end{align*}
+      Hence $\mathsf{bin2int}$ is an $F$-algebra homomorphism from $(\List(\{0,1\}), [\nil, \cons])$ to $(\NN, [n, c])$, and by uniqueness of the mediating morphism, $\catam{[n, c]} = \mathsf{bin2int}$.
+
+    \item Suppose for the sake of contradiction that there exists an $F$-algebra $(\NN, [n, c])$ such that $\catam{[n, c]} = \mathsf{bin2int2}$.
+      Then $\mathsf{bin2int2}(\cons(b, xs)) = c(b, \mathsf{bin2int2}(xs))$ for all $b \in \{0,1\}$ and $xs \in \List(\{0,1\})$.
+      Consider the two lists $[1] = \cons(1, \nil)$ and $[0, 1] = \cons(0, \cons(1, \nil))$.
+      Both have the same big-endian value:
+      \[
+        \mathsf{bin2int2}([1]) = 1 = \mathsf{bin2int2}([0, 1]).
+      \]
+      Prepending $1$ to each list must therefore produce the same result under $\mathsf{bin2int2}$:
+      \begin{align*}
+        3 = \mathsf{bin2int2}([1, 1])
+        &= \mathsf{bin2int2}(\cons(1, [1])) \\
+        &= c(1, \mathsf{bin2int2}([1])) \\
+        &= c(1, \mathsf{bin2int2}([0, 1])) \\
+        &= \mathsf{bin2int2}(\cons(1, [0, 1]))
+        = \mathsf{bin2int2}([1, 0, 1]) = 5,
+      \end{align*}
+      a contradiction.
+      (Intuitively, prepending a most significant bit requires knowing the length of the tail, which cannot be recovered from its numerical value alone because of leading zeros.)
+
+    \item We pair the numerical value with the weight $2^{\text{length}}$ of the next bit to be prepended.
+      Define the $F$-algebra $(\NN \times \NN, [n, c])$ by
+      \[
+        n := (0, 1)
+        \qquad\text{and}\qquad
+        c(b, (v, p)) := (v + b \cdot p,\; 2p).
+      \]
+      Let $g : \List(\{0,1\}) \to \NN \times \NN$ be defined by $g(xs) := (\mathsf{bin2int2}(xs), 2^k)$, where $k$ is the length of $xs$.
+      We verify that $g$ is an $F$-algebra homomorphism from $(\List(\{0,1\}), [\nil, \cons])$ to $(\NN \times \NN, [n, c])$:
+      \begin{itemize}
+        \item For $xs = \nil$ (length $0$), $g(\nil) = (0, 2^0) = (0, 1) = n$.
+        \item For $b \in \{0,1\}$ and $xs = [b_0, \dots, b_{k-1}]$ of length $k$, the list $\cons(b, xs) = [b, b_0, \dots, b_{k-1}]$ has length $k + 1$, and
+          \begin{align*}
+            \mathsf{bin2int2}(\cons(b, xs))
+            &= b \cdot 2^k + \sum_{i=0}^{k-1} b_i 2^{k-1-i}
+            = \mathsf{bin2int2}(xs) + b \cdot 2^k.
+          \end{align*}
+          Thus
+          \begin{align*}
+            g(\cons(b, xs))
+            &= \big(\mathsf{bin2int2}(xs) + b \cdot 2^k,\; 2^{k+1}\big) \\
+            &= c\big(b, (\mathsf{bin2int2}(xs), 2^k)\big)
+            = c(b, g(xs)).
+          \end{align*}
+      \end{itemize}
+      By uniqueness in the definition of initial algebra, $\catam{[n, c]} = g$.
+      Composing with the first projection yields
+      \[
+        (\co{\catam{[n, c]}}{\projl})(xs) = \projl(g(xs)) = \mathsf{bin2int2}(xs)
+      \]
+      for all $xs \in \List(\{0,1\})$, so $\co{\catam{[n, c]}}{\projl} = \mathsf{bin2int2}$.
+      (Alternatively, one may pair the value with the length itself via $n := (0, 0)$ and $c(b, (v, k)) := (v + b \cdot 2^k, k + 1)$.)
+  \end{enumerate}
 \end{solution}
 
 % Let $F:\CC\to\CC\to\CC$ be a bifunctor such that for any object $A\in\CC$, the initial algebra for the functor induced by
